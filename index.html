@@ -1,0 +1,888 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Robot Mission Briefing</title>
+    <style>
+        /* === GLOBAL STYLES & BACKGROUND === */
+        :root {
+            --neon-blue: #00d0ff;
+            --neon-green: #00ff9c;
+            --dark-bg: #0d1117;
+            --card-bg: rgba(25, 29, 36, 0.7);
+            --card-border: rgba(var(--neon-blue), 0.5);
+            --font-family: 'Inter', sans-serif;
+        }
+
+        @font-face {
+            font-family: 'Inter';
+            src: url('https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap');
+        }
+        
+        body {
+            font-family: var(--font-family);
+            margin: 0;
+            padding: 0;
+            color: white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: radial-gradient(circle at center, rgba(13, 17, 23, 1) 0%, rgba(0, 0, 0, 1) 100%);
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Animated Grid Background */
+        body::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-size: 50px 50px;
+            background-image: linear-gradient(to right, rgba(0, 208, 255, 0.1) 1px, transparent 1px),
+                              linear-gradient(to bottom, rgba(0, 208, 255, 0.1) 1px, transparent 1px);
+            animation: moveGrid 20s linear infinite;
+            z-index: -2;
+            opacity: 0.2;
+        }
+
+        @keyframes moveGrid {
+            0% { background-position: 0 0; }
+            100% { background-position: 50px 50px; }
+        }
+
+        /* Scanline Overlay */
+        body::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(to bottom, transparent 50%, rgba(0, 0, 0, 0.3) 51%);
+            background-size: 100% 4px;
+            animation: scanlines 5s linear infinite;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        @keyframes scanlines {
+            0% { background-position: 0 0; }
+            100% { background-position: 0 100%; }
+        }
+
+        /* === CARD & CONTENT === */
+        .card-container {
+            width: 90%;
+            max-width: 600px;
+            padding: 2.5rem;
+            background: var(--card-bg);
+            backdrop-filter: blur(20px);
+            border-radius: 1rem;
+            border: 2px solid var(--neon-blue);
+            box-shadow: 0 0 20px rgba(0, 208, 255, 0.5);
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+            transform: scale(0.8);
+            opacity: 0;
+            animation: cardEntrance 0.8s ease-out forwards;
+            position: relative; /* Diperlukan untuk butang ikon */
+        }
+
+        @keyframes cardEntrance {
+            to {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+        
+        .card-container h1 {
+            font-size: 2.5rem;
+            text-align: center;
+            color: var(--neon-green);
+            text-shadow: 0 0 10px rgba(0, 255, 156, 0.7);
+            margin-top: 0;
+            margin-bottom: 1rem;
+            letter-spacing: 2px;
+        }
+
+        /* === INPUT FIELD === */
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+        
+        .input-group label {
+            font-size: 1rem;
+            color: var(--neon-blue);
+        }
+
+        .input-group input {
+            padding: 1rem;
+            font-size: 1.1rem;
+            border: 2px solid var(--neon-blue);
+            background: rgba(0, 208, 255, 0.1);
+            color: white;
+            border-radius: 0.5rem;
+            transition: all 0.3s ease;
+        }
+        
+        .input-group input::placeholder {
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: var(--neon-green);
+            box-shadow: 0 0 10px var(--neon-green);
+        }
+
+        /* === BUTTONS === */
+        .button-group {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        
+        .btn {
+            padding: 1rem 2rem;
+            font-size: 1.1rem;
+            font-weight: bold;
+            border: none;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            text-transform: uppercase;
+            transition: all 0.3s ease;
+            box-shadow: 0 0 10px rgba(0, 208, 255, 0.5);
+            background: var(--neon-blue);
+            color: var(--dark-bg);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px) scale(1.02);
+            box-shadow: 0 0 15px rgba(0, 208, 255, 0.8), 0 0 30px rgba(0, 208, 255, 0.4);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+            box-shadow: 0 0 5px rgba(0, 208, 255, 0.5);
+        }
+        
+        .btn:disabled {
+            background: rgba(0, 208, 255, 0.5);
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .btn.btn-outline {
+            background: transparent;
+            color: var(--neon-blue);
+            border: 2px solid var(--neon-blue);
+            box-shadow: none;
+        }
+        
+        .btn.btn-outline:hover {
+            color: white;
+            background: rgba(0, 208, 255, 0.2);
+            box-shadow: 0 0 15px rgba(0, 208, 255, 0.8);
+        }
+        
+        .btn-gemini {
+            background: linear-gradient(45deg, #4285F4, #34A853, #FBBC05, #EA4335);
+            color: white;
+            border: none;
+            text-transform: none;
+            font-weight: bold;
+        }
+        
+        .btn-gemini:hover {
+            box-shadow: 0 0 15px rgba(66, 133, 244, 0.8);
+        }
+        
+        .btn-repeat {
+            background: #252831;
+            color: #ccc;
+            border: 2px solid #555;
+            box-shadow: 0 0 5px #555;
+        }
+
+        /* === SCREENS === */
+        #screen-start, #screen-mission, #screen-video {
+            display: none;
+            flex-direction: column;
+            gap: 1.5rem;
+            text-align: center;
+        }
+        
+        /* === MISSION SCREEN === */
+        #briefingText {
+            font-size: 1.25rem;
+            line-height: 1.5;
+            color: white;
+            margin: 0;
+            min-height: 100px;
+            text-align: left;
+            display: none; /* Hide until audio is ready */
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        #briefingText span {
+            transition: color 0.3s ease, text-shadow 0.3s ease;
+            margin: 0 0.2em;
+        }
+        
+        #briefingText span.highlight {
+            color: var(--neon-green);
+            text-shadow: 0 0 5px var(--neon-green), 0 0 10px rgba(0, 255, 156, 0.5);
+        }
+
+        .name-highlight {
+            color: var(--neon-green);
+            text-shadow: 0 0 5px var(--neon-green);
+        }
+
+        /* === VIDEO SCREEN === */
+        #screen-video video {
+            width: 100%;
+            height: auto;
+            max-height: 70vh;
+            border-radius: 1rem;
+            border: 2px solid var(--neon-blue);
+            box-shadow: 0 0 20px rgba(0, 208, 255, 0.5);
+            margin-bottom: 1rem;
+        }
+
+        /* === ROBOT SVG & ANIMATION === */
+        .robot-container {
+            position: relative;
+            height: 100px;
+            width: 100px;
+            margin: 0 auto;
+        }
+
+        #robot-icon {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
+        
+        #robot-icon path.head {
+            fill: url(#robotGradient);
+            animation: glow 3s ease-in-out infinite alternate;
+        }
+        
+        @keyframes glow {
+            0% { filter: drop-shadow(0 0 5px var(--neon-blue)); }
+            100% { filter: drop-shadow(0 0 10px var(--neon-green)); }
+        }
+
+        /* === LOADING STATUS & PROGRESS BAR === */
+        #loadingStatus {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            gap: 1rem;
+            margin: 1.5rem auto;
+            min-height: 50px;
+            width: 100%;
+        }
+        
+        #loadingText {
+            color: var(--neon-blue);
+            font-size: 1.25rem;
+            text-shadow: 0 0 5px rgba(0, 208, 255, 0.7);
+        }
+
+        .progress-bar-container {
+            width: 80%;
+            height: 10px;
+            background-color: rgba(255, 255, 255, 0.1);
+            border-radius: 5px;
+            overflow: hidden;
+            border: 1px solid var(--neon-blue);
+            box-shadow: inset 0 0 5px var(--neon-blue);
+        }
+
+        .progress-bar {
+            height: 100%;
+            width: 0;
+            background: linear-gradient(90deg, var(--neon-blue), var(--neon-green));
+            transition: width 0.3s ease-out;
+            box-shadow: 0 0 10px var(--neon-green);
+        }
+
+        #loadingPercentage {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: var(--neon-blue);
+            text-shadow: 0 0 10px rgba(0, 208, 255, 0.7);
+            font-variant-numeric: tabular-nums;
+        }
+        
+        /* Custom message box */
+        #messageBox {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: var(--card-bg);
+            backdrop-filter: blur(20px);
+            border-radius: 1rem;
+            border: 2px solid var(--neon-blue);
+            box-shadow: 0 0 20px rgba(0, 208, 255, 0.5);
+            padding: 2rem;
+            max-width: 400px;
+            width: 90%;
+            text-align: center;
+            z-index: 101;
+            display: none;
+        }
+
+        #messageBox p {
+            margin: 0 0 1.5rem 0;
+        }
+
+        /* Mobile-specific adjustments */
+        @media (max-width: 600px) {
+            .card-container {
+                padding: 1.5rem;
+            }
+            h1 {
+                font-size: 2rem;
+            }
+        }
+
+        /* === CUSTOM CHANGES FOR THIS UPDATE === */
+        #btnGenerateBriefing, #btnRepeatBriefing, #btnRename {
+            display: none;
+        }
+
+        #btnRasmi {
+            padding: 1.5rem 4rem; /* Making it much larger */
+            font-size: 1.5rem;
+            box-shadow: 0 0 15px rgba(0, 208, 255, 0.8), 0 0 30px rgba(0, 208, 255, 0.4);
+        }
+        
+        #btnRasmi:hover {
+            transform: translateY(-4px) scale(1.05);
+            box-shadow: 0 0 20px rgba(0, 208, 255, 1), 0 0 40px rgba(0, 208, 255, 0.8);
+        }
+
+        /* Butang ikon baharu di bawah skrin */
+        #btnEditNameIcon {
+            position: absolute;
+            bottom: 1rem;
+            right: 1rem;
+            background: rgba(0, 208, 255, 0.2);
+            border: 2px solid var(--neon-blue);
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            box-shadow: 0 0 10px rgba(0, 208, 255, 0.5);
+            transition: all 0.3s ease;
+        }
+
+        #btnEditNameIcon:hover {
+            background: rgba(0, 208, 255, 0.5);
+            box-shadow: 0 0 15px rgba(0, 208, 255, 0.8);
+        }
+
+        #btnEditNameIcon svg {
+            color: var(--neon-blue);
+            transition: color 0.3s ease;
+        }
+
+        #btnEditNameIcon:hover svg {
+            color: var(--neon-green);
+        }
+        
+    </style>
+</head>
+<body>
+
+    <div class="card-container">
+        
+        <!-- Start Screen -->
+        <div id="screen-start">
+            <h1>Sedia untuk Misi?</h1>
+            <div class="input-group">
+                <label for="nameInput">Taip nama anda</label>
+                <input type="text" id="nameInput" placeholder="cth: Azizi" maxlength="40">
+            </div>
+            <div class="button-group">
+                <button id="btnStart" class="btn">MULA</button>
+            </div>
+        </div>
+        
+        <!-- Mission Screen -->
+        <div id="screen-mission">
+            <!-- Robot SVG Icon (Static) -->
+            <div class="robot-container">
+                <svg id="robot-icon" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <linearGradient id="robotGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" style="stop-color:var(--neon-blue);stop-opacity:1" />
+                            <stop offset="100%" style="stop-color:var(--neon-green);stop-opacity:1" />
+                        </linearGradient>
+                    </defs>
+                    <circle cx="50" cy="50" r="45" fill="none" stroke="url(#robotGradient)" stroke-width="2" />
+                    <path class="head" d="M30 40 L70 40 C75 40 75 45 75 50 C75 55 75 60 70 60 L30 60 C25 60 25 55 25 50 C25 45 25 40 30 40 Z" />
+                    <circle cx="42" cy="50" r="4" fill="white" />
+                    <circle cx="58" cy="50" r="4" fill="white" />
+                    <path d="M40 75 L60 75" stroke="var(--neon-green)" stroke-width="2" stroke-linecap="round" />
+                </svg>
+            </div>
+            
+            <p id="briefingText" aria-live="polite"></p>
+
+            <!-- Loading Status & Progress Bar -->
+            <div id="loadingStatus">
+                <span id="loadingText">Penghasilan Misi sedang berjalan...</span>
+                <div class="progress-bar-container">
+                    <div id="progressBar" class="progress-bar"></div>
+                </div>
+                <span id="loadingPercentage"></span>
+            </div>
+            
+            <div class="button-group">
+                <button id="btnGenerateBriefing" class="btn btn-gemini">✨ Jana Taklimat Baru</button>
+                <button id="btnRepeatBriefing" class="btn btn-repeat">Ulang Taklimat</button>
+                <button id="btnRasmi" class="btn">RASMI</button>
+            </div>
+        </div>
+
+        <!-- Video Screen -->
+        <div id="screen-video">
+            <video id="missionVideo" controls autoplay>
+                <!-- Sila gantikan ini dengan URL video anda sendiri -->
+                <source src="" type="video/mp4">
+                Your browser does not support the video tag.
+            </video>
+            <div class="button-group">
+                <button id="btnRename" class="btn btn-outline">Ubah Nama</button>
+            </div>
+        </div>
+
+        <!-- New Floating Icon Button for "Ubah Nama" -->
+        <button id="btnEditNameIcon" class="icon-btn">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-pencil">
+                <path d="M17 3a2.85 2.83 0 0 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>
+                <path d="m15 5 4 4"/>
+            </svg>
+        </button>
+
+    </div>
+
+    <!-- Message Box -->
+    <div id="messageBox">
+        <p id="messageText"></p>
+        <button id="closeMessageBtn" class="btn">Tutup</button>
+    </div>
+
+    <script>
+        // === GLOBAL ELEMENTS ===
+        const screens = {
+            start: document.getElementById('screen-start'),
+            mission: document.getElementById('screen-mission'),
+            video: document.getElementById('screen-video')
+        };
+        const nameInput = document.getElementById('nameInput');
+        const btnStart = document.getElementById('btnStart');
+        const briefingTextContainer = document.getElementById('briefingText');
+        const robotIcon = document.getElementById('robot-icon');
+        const loadingStatus = document.getElementById('loadingStatus');
+        const loadingText = document.getElementById('loadingText');
+        const progressBar = document.getElementById('progressBar');
+        const loadingPercentage = document.getElementById('loadingPercentage');
+        const btnGenerateBriefing = document.getElementById('btnGenerateBriefing');
+        const btnRepeatBriefing = document.getElementById('btnRepeatBriefing');
+        const btnRasmi = document.getElementById('btnRasmi');
+        const btnEditNameIcon = document.getElementById('btnEditNameIcon');
+        const missionVideo = document.getElementById('missionVideo');
+        const messageBox = document.getElementById('messageBox');
+        const messageText = document.getElementById('messageText');
+        const closeMessageBtn = document.getElementById('closeMessageBtn');
+        
+        let userName = '';
+        let currentBriefingText = '';
+        let loadingInterval;
+        let highlightingTimeouts = [];
+        let briefingAudio;
+
+        // --- GEMINI API INTEGRATIONS ---
+        const TEXT_API_MODEL = "gemini-2.5-flash-preview-05-20";
+        const TTS_API_MODEL = "gemini-2.5-flash-preview-tts";
+        const TTS_VOICE_NAME = "Orus";
+        const PROGRAM_NAME = "KARNIVAL DIGITAL DAERAH SEBERANG PERAI TENGAH TAHUN 2025";
+        
+        // --- UTILITY FUNCTIONS ---
+        function setScreen(id) {
+            // Hentikan sebarang audio atau video yang sedang dimainkan
+            stopAllAudio();
+            missionVideo.pause();
+            highlightingTimeouts.forEach(clearTimeout);
+
+            for (const screen of Object.values(screens)) {
+                screen.style.display = 'none';
+            }
+            document.getElementById(id).style.display = 'flex';
+
+            if (id === 'screen-mission') {
+                robotIcon.style.display = 'block';
+            }
+        }
+
+        function validateName(name) {
+            if (name.trim() === '') {
+                return 'Sila masukkan nama anda.';
+            }
+            if (name.trim().length < 2 || name.trim().length > 40) {
+                return 'Nama mestilah antara 2 hingga 40 aksara.';
+            }
+            return null;
+        }
+
+        function titleCase(str) {
+            return str.toLowerCase().split(' ').map(word => {
+                return word.charAt(0).toUpperCase() + word.slice(1);
+            }).join(' ');
+        }
+
+        function showMessage(message) {
+            messageText.innerText = message;
+            messageBox.style.display = 'block';
+            closeMessageBtn.focus();
+        }
+
+        function stopAllAudio() {
+            // Audio loading telah dibuang, hanya audio taklimat perlu dihentikan
+            if (briefingAudio) {
+                briefingAudio.pause();
+                briefingAudio.src = "";
+            }
+        }
+        
+        function setButtonsState(isDisabled) {
+            btnRasmi.disabled = isDisabled || !currentBriefingText;
+            btnEditNameIcon.disabled = isDisabled;
+        }
+
+        function startLoadingAnimation() {
+            stopAllAudio(); 
+            clearInterval(loadingInterval);
+            let percentage = 0;
+            progressBar.style.width = `${percentage}%`;
+            loadingPercentage.innerText = `${percentage}%`;
+            loadingStatus.style.display = 'flex';
+            briefingTextContainer.style.display = 'none';
+            setButtonsState(true);
+
+            // Audio "Misi sedang dijana" telah dibuang
+            loadingText.innerText = 'Penghasilan Misi sedang berjalan...';
+
+            loadingInterval = setInterval(() => {
+                percentage = Math.min(percentage + Math.floor(Math.random() * 5) + 1, 99);
+                progressBar.style.width = `${percentage}%`;
+                loadingPercentage.innerText = `${percentage}%`;
+            }, 100);
+        }
+        
+        function stopLoadingAnimation() {
+            clearInterval(loadingInterval);
+            progressBar.style.width = '100%';
+            loadingPercentage.innerText = '100%';
+            setTimeout(() => {
+                loadingStatus.style.display = 'none';
+            }, 300);
+        }
+
+        // --- TEXT HIGHLIGHTING LOGIC ---
+        function startTextHighlight(textElement, audio) {
+            highlightingTimeouts.forEach(clearTimeout);
+            highlightingTimeouts = [];
+
+            const words = textElement.querySelectorAll('span');
+            const totalWords = words.length;
+            
+            const wordDuration = (audio.duration / totalWords) * 1000;
+            let currentTime = 0;
+
+            words.forEach((word, index) => {
+                const timeoutId = setTimeout(() => {
+                    words.forEach(w => w.classList.remove('highlight'));
+                    word.classList.add('highlight');
+                }, currentTime);
+                highlightingTimeouts.push(timeoutId);
+                currentTime += wordDuration;
+            });
+            
+            const finalTimeout = setTimeout(() => {
+                words.forEach(w => w.classList.remove('highlight'));
+            }, audio.duration * 1000);
+            highlightingTimeouts.push(finalTimeout);
+        }
+        
+        // --- API HELPERS ---
+        async function fetchWithRetry(url, options, retries = 3, delay = 1000) {
+            for (let i = 0; i < retries; i++) {
+                try {
+                    const response = await fetch(url, options);
+                    if (response.status === 429 && i < retries - 1) {
+                        await new Promise(res => setTimeout(res, delay));
+                        delay *= 2;
+                        continue;
+                    }
+                    if (!response.ok) {
+                        throw new Error(`API call failed with status: ${response.status}`);
+                    }
+                    return await response.json();
+                } catch (error) {
+                    if (i < retries - 1) {
+                        await new Promise(res => setTimeout(res, delay));
+                        delay *= 2;
+                    } else {
+                        throw error;
+                    }
+                }
+            }
+            throw new Error('API call failed after multiple retries.');
+        }
+
+        // --- TTS AUDIO HELPERS ---
+        function base64ToArrayBuffer(base64) {
+            const binaryString = atob(base64);
+            const len = binaryString.length;
+            const bytes = new Uint8Array(len);
+            for (let i = 0; i < len; i++) {
+                bytes[i] = binaryString.charCodeAt(i);
+            }
+            return bytes.buffer;
+        }
+
+        function pcmToWav(pcmData, sampleRate) {
+            const pcm16 = new Int16Array(pcmData);
+            const numChannels = 1;
+            const bitsPerSample = 16;
+            
+            const dataLength = pcm16.length * 2;
+            const buffer = new ArrayBuffer(44 + dataLength);
+            const view = new DataView(buffer);
+
+            writeString(view, 0, 'RIFF');
+            view.setUint32(4, 36 + dataLength, true);
+            writeString(view, 8, 'WAVE');
+            writeString(view, 12, 'fmt ');
+            view.setUint32(16, 16, true);
+            view.setUint16(20, 1, true);
+            view.setUint16(22, numChannels, true);
+            view.setUint32(24, sampleRate, true);
+            view.setUint32(28, sampleRate * numChannels * (bitsPerSample / 8), true);
+            view.setUint16(32, numChannels * (bitsPerSample / 8), true);
+            view.setUint16(34, bitsPerSample, true);
+            writeString(view, 36, 'data');
+            view.setUint32(40, dataLength, true);
+            for (let i = 0; i < pcm16.length; i++) {
+                view.setInt16(44 + i * 2, pcm16[i], true);
+            }
+            return new Blob([view], { type: 'audio/wav' });
+        }
+
+        function writeString(view, offset, string) {
+            for (let i = 0; i < string.length; i++) {
+                view.setUint8(offset + i, string.charCodeAt(i));
+            }
+        }
+
+        // Gemini Text Generation API call
+        async function generateMissionBriefing(name) {
+            startLoadingAnimation();
+            
+            const prompt = `Sebagai robot misi futuristik, hasilkan taklimat misi yang ringkas, bersemangat dan menarik untuk seorang pegawai bernama ${name}. Taklimat tersebut mestilah memberi arahan untuk merasmikan satu majlis penting yang dikenali sebagai "${PROGRAM_NAME}". Mesej perlu ringkas, padat dan dalam 50 perkataan sahaja. Gunakan laras Bahasa Melayu baku yang betul mengikut Dewan Bahasa dan Pustaka. Mulakan dengan "Selamat datang, Tuan ${name}..."`;
+            
+            const chatHistory = [{ role: "user", parts: [{ text: prompt }] }];
+            const payload = { contents: chatHistory };
+            const apiKey = "";
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${TEXT_API_MODEL}:generateContent?key=${apiKey}`;
+
+            try {
+                const result = await fetchWithRetry(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                
+                if (result.candidates && result.candidates.length > 0 &&
+                    result.candidates[0].content && result.candidates[0].content.parts &&
+                    result.candidates[0].content.parts.length > 0) {
+                    currentBriefingText = result.candidates[0].content.parts[0].text;
+                    stopAllAudio();
+                    await speakMissionBriefing(currentBriefingText);
+                } else {
+                    throw new Error('Respons API tidak sah');
+                }
+            } catch (error) {
+                console.error('Gagal menjana taklimat:', error);
+                stopLoadingAnimation();
+                stopAllAudio();
+                setButtonsState(false);
+                showMessage('Gagal menjana taklimat misi. Sila cuba lagi.');
+            }
+        }
+        
+        async function speakMissionBriefing(text) {
+            const payload = {
+                contents: [{ parts: [{ text: text }] }],
+                generationConfig: {
+                    responseModalities: ["AUDIO"],
+                    speechConfig: {
+                        voiceConfig: {
+                            prebuiltVoiceConfig: { voiceName: TTS_VOICE_NAME }
+                        }
+                    }
+                },
+                model: TTS_API_MODEL
+            };
+            const apiKey = "AIzaSyA5qdtwsXeNIvgO2S1AB-segOlfInkWc4k";
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${TTS_API_MODEL}:generateContent?key=${apiKey}`;
+            
+            try {
+                const response = await fetchWithRetry(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                
+                const part = response?.candidates?.[0]?.content?.parts?.[0];
+                const audioData = part?.inlineData?.data;
+                const mimeType = part?.inlineData?.mimeType;
+
+                if (audioData && mimeType && mimeType.startsWith("audio/")) {
+                    const sampleRateMatch = mimeType.match(/rate=(\d+)/);
+                    if (!sampleRateMatch) throw new Error('Sample rate not found in MIME type.');
+                    const sampleRate = parseInt(sampleRateMatch[1], 10);
+                    
+                    const pcmData = base64ToArrayBuffer(audioData);
+                    const wavBlob = pcmToWav(pcmData, sampleRate);
+                    
+                    stopAllAudio();
+                    briefingAudio = new Audio();
+                    briefingAudio.src = URL.createObjectURL(wavBlob);
+                    
+                    stopLoadingAnimation();
+                        
+                    const formattedText = currentBriefingText.split(/\s+/).map(word => {
+                        const cleanWord = word.replace(/[^a-zA-Z0-9]/g, '');
+                        if (cleanWord.toLowerCase() === userName.toLowerCase()) {
+                            return `<span class="name-highlight">${word}</span>`;
+                        }
+                        return `<span>${word}</span>`;
+                    }).join(' ');
+                    briefingTextContainer.innerHTML = formattedText;
+                    briefingTextContainer.style.display = 'flex';
+                    
+                    briefingAudio.play().catch(e => {
+                        console.error("Error playing audio:", e);
+                        showMessage("Gagal memainkan audio. Sila cuba lagi.");
+                    });
+                    
+                    briefingAudio.onplaying = () => {
+                        startTextHighlight(briefingTextContainer, briefingAudio);
+                    };
+
+                    briefingAudio.onended = () => {
+                        setButtonsState(false);
+                        highlightingTimeouts.forEach(clearTimeout);
+                        briefingTextContainer.querySelectorAll('span').forEach(w => w.classList.remove('highlight'));
+                        URL.revokeObjectURL(briefingAudio.src);
+                    };
+                    
+                } else {
+                    console.error("Audio data is missing or invalid.");
+                    showMessage("Gagal menjana audio. Sila cuba lagi.");
+                    stopLoadingAnimation();
+                    stopAllAudio();
+                    setButtonsState(false);
+                }
+            } catch (error) {
+                console.error('Gagal menjana audio:', error);
+                showMessage("Gagal menjana audio. Sila cuba lagi.");
+                stopLoadingAnimation();
+                stopAllAudio();
+                setButtonsState(false);
+            }
+        }
+
+        // --- EVENT LISTENERS ---
+        
+        btnStart.addEventListener('click', () => {
+            const name = nameInput.value;
+            const validationError = validateName(name);
+
+            if (validationError) {
+                showMessage(validationError);
+                nameInput.focus();
+                return;
+            }
+
+            userName = titleCase(name);
+            setScreen('screen-mission');
+            
+            generateMissionBriefing(userName);
+        });
+        
+        nameInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                btnStart.click();
+            }
+        });
+
+        btnGenerateBriefing.addEventListener('click', () => {
+            generateMissionBriefing(userName);
+        });
+        
+        btnRepeatBriefing.addEventListener('click', () => {
+            if (currentBriefingText) {
+                setButtonsState(true);
+                speakMissionBriefing(currentBriefingText);
+            }
+        });
+        
+        btnRasmi.addEventListener('click', () => {
+            setScreen('screen-video');
+            missionVideo.src = "https://www.w3schools.com/html/mov_bbb.mp4"; // Replace this with your URL
+            missionVideo.play();
+        });
+
+        btnEditNameIcon.addEventListener('click', () => {
+            setScreen('screen-start');
+            nameInput.focus();
+            missionVideo.pause();
+            missionVideo.src = "";
+        });
+
+        closeMessageBtn.addEventListener('click', () => {
+            messageBox.style.display = 'none';
+        });
+
+        window.onload = () => {
+            setScreen('screen-start');
+            nameInput.focus();
+        };
+    </script>
+</body>
+</html>
